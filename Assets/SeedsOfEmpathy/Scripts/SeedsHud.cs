@@ -693,7 +693,7 @@ namespace SeedsOfEmpathy
 
         private void DrawHelp(float w, float h)
         {
-            float pw = 640f, ph = 515f;
+            float pw = 640f, ph = 600f;
             var rect = new Rect((w - pw) / 2f, (h - ph) / 2f, pw, ph);
             GUI.Box(rect, GUIContent.none, m_Message);
 
@@ -715,6 +715,7 @@ namespace SeedsOfEmpathy
                 { "T", "Velocidad del tiempo (x1, x2, x4)" },
                 { "Y", "Avanzar hasta el siguiente momento del día" },
                 { "N", "Saltar a la noche (pruebas)" },
+                { "M", "Silenciar o activar la música" },
                 { "Barra naranja", "Tensión del hijo durante una crisis" },
                 { "H", "Abrir o cerrar esta ayuda" },
             };
@@ -728,6 +729,8 @@ namespace SeedsOfEmpathy
             y += 8f;
             GUI.Label(new Rect(x, y, pw - 56f, 52f),
                 "En una crisis, acércate al hijo y quédate a su lado hasta que se calme.", m_HelpText);
+            GUI.Label(new Rect(x, rect.yMax - 84f, pw - 56f, 50f),
+                "Música (CC0): «Sunset Plains», de Yoiyami, y «Sirens in Darkness», de The Cynic Project (cynicmusic.com), vía OpenGameArt.org.", m_GoalHint);
             GUI.Label(new Rect(rect.x, rect.yMax - 30f, pw - 20f, 24f), "Pulsa H para empezar", m_Hint);
         }
 

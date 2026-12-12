@@ -1,0 +1,11 @@
+Pon aqui las dos pistas, con estos nombres exactos (mp3 u ogg):
+
+  Calm.mp3   -> dia / calma   ("Sunset Plains", Yoiyami, CC0)
+  Night.mp3  -> noche / crisis ("Sirens in Darkness", The Cynic Project, CC0)
+
+Fuentes:
+  https://opengameart.org/content/sunset-plains
+  https://opengameart.org/content/sirens-in-darkness
+
+Ambas son CC0 (dominio publico). Aun asi se acreditan en el panel de ayuda del juego.
+En el import de Unity, deja "Load Type: Streaming" o "Compressed In Memory" para que pesen poco.
