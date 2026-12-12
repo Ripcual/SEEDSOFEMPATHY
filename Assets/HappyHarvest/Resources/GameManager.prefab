@@ -48,8 +48,8 @@ MonoBehaviour:
   MarketEntries:
   - {fileID: 11400000, guid: 049df2fdc39a1ab4f80a2de6d2d7d8a2, type: 2}
   - {fileID: 11400000, guid: 7f6b8f8fade48f64492add0e59a790df, type: 2}
-  DayDurationInSeconds: 480
-  StartingTime: 48
+  DayDurationInSeconds: 720
+  StartingTime: 390
   ItemDatabase: {fileID: 11400000, guid: 9af3a7812e32d5e4b958cde796a24cb4, type: 2}
   CropDatabase: {fileID: 11400000, guid: f182af223b74ea44e9c60decb92a78b7, type: 2}
 --- !u!1001 &7682750376023478577

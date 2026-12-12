@@ -16,6 +16,7 @@ namespace HappyHarvest
         public override bool Use(Vector3Int target)
         {
             GameManager.Instance.Terrain.PlantAt(target, PlantedCrop);
+            SeedsOfEmpathy.DayGoals.Planted++;
             return true;
         }
     }

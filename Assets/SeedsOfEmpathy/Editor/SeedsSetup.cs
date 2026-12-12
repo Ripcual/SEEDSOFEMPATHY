@@ -28,11 +28,11 @@ public static class SeedsSetup
         {
             var root = PrefabUtility.LoadPrefabContents(guid);
             var gm = root.GetComponent<GameManager>();
-            gm.DayDurationInSeconds = 480f;
-            gm.StartingTime = 48f; // 02:24
+            gm.DayDurationInSeconds = 720f;
+            gm.StartingTime = 390f; // 13:00
             PrefabUtility.SaveAsPrefabAsset(root, guid);
             PrefabUtility.UnloadPrefabContents(root);
-            Debug.Log("GameManager.prefab: DayDurationInSeconds=480, StartingTime=48");
+            Debug.Log("GameManager.prefab: DayDurationInSeconds=720, StartingTime=390 (13:00)");
         }
 
         // --- CrisisSite ---

@@ -13,6 +13,7 @@ namespace HappyHarvest
         public override bool Use(Vector3Int target)
         {
             GameManager.Instance.Terrain.WaterAt(target);
+            SeedsOfEmpathy.DayGoals.Watered++;
             return true;
         }
     }

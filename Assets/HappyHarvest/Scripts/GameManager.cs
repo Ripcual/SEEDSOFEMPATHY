@@ -152,6 +152,12 @@ namespace HappyHarvest
             }
         }
 
+        /// <summary>Salta a una hora del día (0-24). Lo usa Seeds of Empathy para ir directo a la noche.</summary>
+        public void SkipToHour(float hour)
+        {
+            m_CurrentTimeOfTheDay = Mathf.Repeat(hour, 24f) / 24f * DayDurationInSeconds;
+        }
+
         public void Pause()
         {
             m_IsTicking = false;

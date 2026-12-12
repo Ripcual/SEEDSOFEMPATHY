@@ -61,6 +61,8 @@ namespace SeedsOfEmpathy
         private float m_DialogueTimer;
         private float m_DialogueTotal;
         private float m_WorkTimer;
+        private float m_PrevHour = -1f;
+        private bool m_Wrapped;
 
         private void Awake()
         {
@@ -75,6 +77,16 @@ namespace SeedsOfEmpathy
             if (Instance == this) Instance = null;
         }
 
+        /// <summary>Salta a la noche, justo antes del aviso de la crisis (útil para pruebas y demostraciones).</summary>
+        public void SkipToNight()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || Definition == null || HasOccurred || State != CrisisState.Idle) return;
+            gm.SkipToHour(Definition.WarningHour - 0.25f);
+            m_Wrapped = true;
+            m_PrevHour = -1f;
+        }
+
         private void Update()
         {
             var gm = GameManager.Instance;
@@ -84,10 +96,14 @@ namespace SeedsOfEmpathy
             float hour = gm.CurrentDayRatio * 24f;
             bool running = chars.Active.CanControl;
 
+            // La jornada empieza por la mañana: la crisis nocturna solo puede ocurrir tras pasar la medianoche.
+            if (m_PrevHour >= 0f && hour < m_PrevHour - 12f) m_Wrapped = true;
+            m_PrevHour = hour;
+
             switch (State)
             {
                 case CrisisState.Idle:
-                    if (HasOccurred) break;
+                    if (HasOccurred || !m_Wrapped) break;
 
                     if (hour >= Definition.EndHour)
                     {
@@ -105,6 +121,7 @@ namespace SeedsOfEmpathy
                     break;
 
                 case CrisisState.Warning:
+                    if (!m_Wrapped) break;
                     if (hour >= Definition.EndHour)
                     {
                         HasOccurred = true;

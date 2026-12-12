@@ -22,6 +22,7 @@ namespace HappyHarvest
 
             if (product != null)
             {
+                SeedsOfEmpathy.DayGoals.Harvested++;
                 for (int i = 0; i < product.ProductPerHarvest; ++i)
                 {
                     GameManager.Instance.Player.AddItem(product.Produce);

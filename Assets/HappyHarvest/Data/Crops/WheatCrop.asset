@@ -20,7 +20,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4ec1b85045d6f6644b2877282287b641, type: 2}
   - {fileID: 11400000, guid: cf256630a725ae44484c968b2852ecee, type: 2}
   Produce: {fileID: 11400000, guid: 9e9f866ca785dac48a735a2cc4daf87a, type: 2}
-  GrowthTime: 15
+  GrowthTime: 100
   NumberOfHarvest: 1
   StageAfterHarvest: 1
   ProductPerHarvest: 1
