@@ -24,6 +24,7 @@ namespace SeedsOfEmpathy
         public bool Talking;
         public bool Stationary;
         public int ScriptIndex;
+        public int HijoScriptIndex;
 
         private static readonly int DirX = Animator.StringToHash("DirX");
         private static readonly int DirY = Animator.StringToHash("DirY");
@@ -34,8 +35,13 @@ namespace SeedsOfEmpathy
         private float m_Pause;
         private Vector2 m_Look = Vector2.down;
 
-        public string[] NextScript()
+        public string[] NextScript(bool asHijo = false)
         {
+            if (asHijo)
+            {
+                var hs = NeighborSpawner.HijoScriptsFor(DisplayName);
+                if (hs != null && hs.Length > 0) return hs[HijoScriptIndex % hs.Length];
+            }
             if (Scripts == null || Scripts.Length == 0) return null;
             return Scripts[ScriptIndex % Scripts.Length];
         }
@@ -277,11 +283,97 @@ namespace SeedsOfEmpathy
                 }
             }
 
+            /// <summary>true: los vecinos se quedan quietos en su punto; false: pasean entre dos puntos.</summary>
+            private const bool AllStationary = true;
+
             private static void Make(Scene s, string name, Color tint, Color hair, Color torso, Color legs, int skin, float size, bool whiteLegs, Vector3 a, Vector3 b, string[][] scripts)
             {
-                NeighborNpc.Create(s, name, tint, hair, torso, legs, skin, size, whiteLegs, NeighborNpc.FindFree(a), NeighborNpc.FindFree(b), scripts);
+                var npc = NeighborNpc.Create(s, name, tint, hair, torso, legs, skin, size, whiteLegs, NeighborNpc.FindFree(a), NeighborNpc.FindFree(b), scripts);
+                if (npc != null && AllStationary) npc.Stationary = true;
             }
         }
+
+        /// <summary>Charlas del hijo con cada vecino (parecidas a las de la madre, pero con su voz).</summary>
+        public static string[][] HijoScriptsFor(string name)
+        {
+            switch (name)
+            {
+                case "Juan": return HijoJuan;
+                case "Marc": return HijoMarc;
+                case "Francesco": return HijoFrancesco;
+                default: return null;
+            }
+        }
+
+        private static readonly string[][] HijoJuan =
+        {
+            new[]
+            {
+                "Juan: ¡Buenas! ¿Tú eres el hijo de la finca de arriba?",
+                "Hijo: Sí, Juan. Vivo con mi madre y me paso el día en el taller.",
+                "Juan: Ah, el taller. Yo también tenía uno, con las herramientas bien colgadas.",
+                "Hijo: Eso se nota en cómo las cuidabas. Todo en su sitio.",
+                "Juan: Así no se me iba la cabeza. Cada cosa en su lugar, y yo tranquilo.",
+                "Hijo: Es un buen truco. Yo también lo uso cuando tengo un mal día.",
+                "Juan: ¿Sí? Entonces somos de la misma cuerda, muchacho.",
+                "Hijo: Puede ser, Juan. Cuídate mucho.",
+            },
+            new[]
+            {
+                "Juan: Mira, el hijo de la finca. Tú siempre andas con algo entre manos.",
+                "Hijo: Intento no parar quieto, Juan. Aunque a veces toca parar de verdad.",
+                "Juan: Parar también es de sabios. Yo me paso las tardes mirando el camino.",
+                "Hijo: Mirar el camino no está mal. Da tiempo para pensar.",
+                "Juan: Y para esperar a que vuelva alguien. No sé quién, pero ya vendrá.",
+                "Hijo: Si quieres, un día me siento contigo un rato.",
+                "Juan: Eso me gustaría. Qué buen muchacho eres.",
+            },
+        };
+
+        private static readonly string[][] HijoMarc =
+        {
+            new[]
+            {
+                "Marc: ¡Hola! Tú eres el hijo, el del taller. Dicen que arreglas de todo.",
+                "Hijo: De todo no, pero lo intento. ¿Qué tal tu día?",
+                "Marc: Bien. He ayudado a cargar cajas. Pesaban, pero yo puedo.",
+                "Hijo: Seguro que sí. Eso sí, hay que saber cuándo descansar.",
+                "Marc: Ya… a veces me paso. Luego me canso mucho y me enfado conmigo.",
+                "Hijo: Me suena. Lo que a mí me ayuda es parar un poco antes de llegar a ese punto.",
+                "Marc: Parar antes. Lo apunto. Gracias, ¿eh?",
+            },
+            new[]
+            {
+                "Marc: Oye, ¿tú sabes arreglar bicicletas? La mía hace un ruido raro.",
+                "Hijo: Puedo echarle un vistazo. Tráela al taller cuando quieras.",
+                "Marc: ¿Y no te importa que te pregunte cosas? Algunos se enfadan.",
+                "Hijo: Para nada. Preguntar está bien, aquí nadie tiene prisa.",
+                "Marc: Qué bien. Contigo me explico mejor.",
+            },
+        };
+
+        private static readonly string[][] HijoFrancesco =
+        {
+            new[]
+            {
+                "Francesco: Mira quién anda por aquí, el hijo de la finca. ¿Cómo andas de ánimo?",
+                "Hijo: Hoy bastante bien, la verdad. Con la cabeza despejada.",
+                "Francesco: Aprovéchalo, pero sin pasarte. Los días buenos también cansan.",
+                "Hijo: Lo sé. Mi madre me lo recuerda siempre, aunque no lo diga en voz alta.",
+                "Francesco: Las madres son así. Cuidan sin hacer ruido.",
+                "Hijo: Ya ves. A veces la oigo en el huerto desde el taller y me quedo más tranquilo.",
+                "Francesco: Eso vale más que muchos remedios. Cuídala tú también.",
+            },
+            new[]
+            {
+                "Francesco: Las noches largas, ¿eh? Yo me quedo mirando las estrellas. ¿Y tú?",
+                "Hijo: Yo me pongo a arreglar cosas. A veces demasiado tarde.",
+                "Francesco: Pasa. Lo importante es que alguien sepa dónde estás.",
+                "Hijo: Mi madre suele saberlo. Aparece con un vaso de leche y no dice nada.",
+                "Francesco: Eso es cuidar. Guárdalo bien.",
+                "Hijo: Lo guardo. Gracias, Francesco.",
+            },
+        };
 
         private static readonly string[][] JuanScripts =
         {

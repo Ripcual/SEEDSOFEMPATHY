@@ -176,7 +176,7 @@ namespace HappyHarvest
         {
             var groundData = m_GroundData[target];
 
-            groundData.WaterTimer = GroundData.WaterDuration;
+            groundData.WaterTimer = GroundData.WaterDuration * SeedsOfEmpathy.PipePuzzle.WaterMultiplier; // Seeds of Empathy: el riego construido por el hijo alarga el agua
             
             WaterTilemap.SetTile(target, WateredTile);
             //GroundTilemap.SetColor(target, WateredTiledColorTint);

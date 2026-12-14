@@ -132,6 +132,39 @@ namespace SeedsOfEmpathy
             },
         };
 
+        private static readonly string[][] ChatHijoMadre =
+        {
+            new[]
+            {
+                "Hijo: Mamá, te he visto regar con el sol alto. ¿No es demasiada agua de golpe?",
+                "Madre: Me gusta que las plantas no pasen sed, hijo.",
+                "Hijo: Ya, pero con agua de más se pudren las raíces. Mejor poco y a buenas horas.",
+                "Madre: Tienes razón. Tú siempre has entendido de riegos.",
+                "Hijo: Si quieres, arreglo el riego en el taller y así cargas menos con la regadera.",
+                "Madre: Eso me quitaría un peso de encima. Gracias, cariño.",
+                "Hijo: Pero tú también siéntate un rato, ¿vale?",
+            },
+            new[]
+            {
+                "Hijo: Mamá, ¿has descansado lo suficiente? Te noto cansada.",
+                "Madre: Estoy bien, hijo. Es que hoy hay mucho que hacer.",
+                "Hijo: El huerto no se va a ir. Una pausa no le hace daño a nadie.",
+                "Madre: Eso me lo dices tú, que te pasas las noches en el taller.",
+                "Hijo: Touché. Hagamos un trato: yo duermo mejor y tú paras después de comer.",
+                "Madre: Trato hecho. Pero sin hacer trampa.",
+                "Hijo: Sin trampas. Te lo prometo.",
+            },
+            new[]
+            {
+                "Hijo: Oye, ¿has regado ya todo el huerto o te falta alguna parcela?",
+                "Madre: Me falta la de las zanahorias. El agua se seca enseguida.",
+                "Hijo: Normal, con este sol. Déjame ver si el riego del taller aguanta más.",
+                "Madre: ¿Seguro? No quiero que te sobrecargues por mí.",
+                "Hijo: Es algo que me gusta hacer. Me despeja la cabeza.",
+                "Madre: Pues adelante. Y descansa luego, que también te toca.",
+            },
+        };
+
         private static string[][] ChatsForNow()
         {
             float hr = CurrentHour();
@@ -145,10 +178,14 @@ namespace SeedsOfEmpathy
         private int m_ChatIndex = -1;
         private float m_ChatTimer;
         private int m_NextChat;
+        private int m_NextChatHijo;
+        private bool m_ChatByHijo;
         private bool m_CanChat;
         private float m_PrevTension;
         private float m_TensionDropUntil;
         private NeighborNpc m_Npc;
+        private bool m_NpcAsHijo;
+        private PlayerController m_ChatLocked;
         private NeighborNpc m_NpcNear;
 
         private bool m_ShowHelp = false;
@@ -282,13 +319,15 @@ namespace SeedsOfEmpathy
             {
                 if (crisisBusy) { EndNpcChat(); m_Chat = null; m_ChatIndex = -1; return; } // la crisis manda
                 m_ChatTimer -= Time.deltaTime;
+                if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame ||
+                    (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)) m_ChatTimer = 0f; // avanzar el diálogo
                 if (m_ChatTimer <= 0f)
                 {
                     m_ChatIndex++;
                     if (m_ChatIndex >= m_Chat.Length)
                     {
-                        if (m_Npc != null) { DayGoals.MetNeighbor(m_Npc.DisplayName); m_Npc.ScriptIndex++; }
-                        else { DayGoals.Chats++; m_NextChat++; }
+                        if (m_Npc != null) { DayGoals.MetNeighbor(m_Npc.DisplayName); if (m_NpcAsHijo) m_Npc.HijoScriptIndex++; else m_Npc.ScriptIndex++; }
+                        else { DayGoals.Chats++; if (m_ChatByHijo) m_NextChatHijo++; else m_NextChat++; }
                         EndNpcChat();
                         m_Chat = null;
                         m_ChatIndex = -1;
@@ -299,32 +338,36 @@ namespace SeedsOfEmpathy
                 return;
             }
 
-            m_CanChat = !crisisBusy && hijo != null && madre != null && chars.ActiveRole == CharacterRole.Madre
-                        && !hijo.AutoControlled
+            m_CanChat = !crisisBusy && hijo != null && madre != null
+                        && (chars.ActiveRole == CharacterRole.Madre ? !hijo.AutoControlled : !madre.AutoControlled)
                         && Vector2.Distance(madre.transform.position, hijo.transform.position) <= 2.5f;
             // vecino cercano (si no se puede charlar con el hijo)
             m_NpcNear = null;
-            if (!m_CanChat && !crisisBusy && madre != null && chars.ActiveRole == CharacterRole.Madre)
+            if (!m_CanChat && !crisisBusy && chars.Active != null)
             {
                 float best = 2.8f;
                 foreach (var n in NeighborNpc.All)
                 {
-                    float d = Vector2.Distance(madre.transform.position, n.transform.position);
+                    float d = Vector2.Distance(chars.Active.transform.position, n.transform.position);
                     if (d <= best) { best = d; m_NpcNear = n; }
                 }
             }
             if (m_CanChat && kb.fKey.wasPressedThisFrame)
             {
-                var pool = ChatsForNow();
-                m_Chat = pool[m_NextChat % pool.Length];
+                m_ChatByHijo = chars.ActiveRole == CharacterRole.Hijo;
+                var pool = m_ChatByHijo ? ChatHijoMadre : ChatsForNow();
+                m_Chat = pool[(m_ChatByHijo ? m_NextChatHijo : m_NextChat) % pool.Length];
                 m_ChatIndex = 0;
                 m_ChatTimer = LineSeconds(m_Chat[0]);
+                LockChatControl(chars);
             }
             else if (m_NpcNear != null && kb.fKey.wasPressedThisFrame)
             {
-                var sc = m_NpcNear.NextScript();
+                m_NpcAsHijo = chars.ActiveRole == CharacterRole.Hijo;
+                var sc = m_NpcNear.NextScript(m_NpcAsHijo);
                 if (sc != null)
                 {
+                    LockChatControl(chars);
                     m_Npc = m_NpcNear;
                     m_Npc.Talking = true;
                     m_Chat = sc;
@@ -334,8 +377,16 @@ namespace SeedsOfEmpathy
             }
         }
 
+        private void LockChatControl(CharacterManager chars)
+        {
+            if (chars == null || chars.Active == null) return;
+            m_ChatLocked = chars.Active;
+            m_ChatLocked.ToggleControl(false); // quieto durante la charla (y el clic solo avanza el diálogo)
+        }
+
         private void EndNpcChat()
         {
+            if (m_ChatLocked != null) { m_ChatLocked.ToggleControl(true); m_ChatLocked = null; }
             if (m_Npc != null) m_Npc.Talking = false;
             m_Npc = null;
         }
@@ -633,17 +684,20 @@ namespace SeedsOfEmpathy
                 string line = m_Chat[m_ChatIndex];
                 int colon = line.IndexOf(':');
                 string text = colon >= 0 ? line.Substring(colon + 1).Trim() : line;
-                if (m_Npc != null && !line.StartsWith("Madre:"))
+                if (m_Npc != null && !line.StartsWith("Madre:") && !line.StartsWith("Hijo:"))
                     DrawBubbleAt(m_Npc.transform.position, m_Npc.DisplayName, m_Npc.Tint, text, scale);
                 else
                 {
                     var who = line.StartsWith("Hijo:") ? CharacterRole.Hijo : CharacterRole.Madre;
                     DrawBubble(who, text, scale);
                 }
+                GUI.Box(new Rect(Screen.width / scale / 2f - 150f, Screen.height / scale - 44f, 300f, 28f), "Clic o Espacio: siguiente", m_Hint);
             }
             else if (m_CanChat)
             {
-                Vector3 sp = cam.WorldToScreenPoint(hijo.transform.position + Vector3.up * 2.1f);
+                var other = CharacterManager.Instance.ActiveRole == CharacterRole.Madre ? hijo : CharacterManager.Instance.Get(CharacterRole.Madre);
+                if (other == null) return;
+                Vector3 sp = cam.WorldToScreenPoint(other.transform.position + Vector3.up * 2.1f);
                 if (sp.z < 0f) return;
                 GUI.Box(new Rect(sp.x / scale - 70f, (Screen.height - sp.y) / scale - 28f, 140f, 26f), "F: charlar", m_Hint);
             }
@@ -711,7 +765,7 @@ namespace SeedsOfEmpathy
                 { "Q / E o rueda", "Cambiar de herramienta" },
                 { "Espacio o clic", "Usar la herramienta" },
                 { "Tab", "Cambiar entre madre e hijo" },
-                { "F", "Charlar con el hijo o los vecinos (cerca)" },
+                { "F", "Charlar / riego (cerca); clic avanza diálogo" },
                 { "T", "Velocidad del tiempo (x1, x2, x4)" },
                 { "Y", "Avanzar hasta el siguiente momento del día" },
                 { "N", "Saltar a la noche (pruebas)" },

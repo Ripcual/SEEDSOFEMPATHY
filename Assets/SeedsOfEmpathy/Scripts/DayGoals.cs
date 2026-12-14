@@ -14,6 +14,8 @@ namespace SeedsOfEmpathy
         public static int Watered;
         public static int Harvested;
         public static bool SwitchedToHijo;
+        public static bool IrrigationBuilt;
+        public static bool HouseChecked;
 
         public enum Guide { None, Field, Son, Neighbor }
 
@@ -43,6 +45,8 @@ namespace SeedsOfEmpathy
             Tilled = Planted = Watered = Harvested = Chats = 0;
             Met.Clear();
             SwitchedToHijo = false;
+            IrrigationBuilt = false;
+            HouseChecked = false;
         }
 
         /// <summary>Llamar cada frame desde el HUD para detectar el cambio de personaje.</summary>
@@ -91,6 +95,12 @@ namespace SeedsOfEmpathy
                                     Hint = "Acércate a un vecino mientras pasea y pulsa F para charlar con él.",
                                     Guide = Guide.Neighbor, Done = Met.Count >= NeighborTarget });
 
+            list.Add(new Goal { Title = "Al atardecer, deja la casa cerrada",
+                                Hint = "Con la madre, acércate a la casa a partir de las 17:00 y pulsa F. Comprueba cada cosa una vez.",
+                                Done = HouseChecked });
+            list.Add(new Goal { Title = "Con el hijo, construye el riego del jardín",
+                                Hint = "Pulsa Tab, con el hijo, acércate a la zona de riego y pulsa F. El huerto aguantará más con agua.",
+                                Done = IrrigationBuilt });
             list.Add(new Goal { Title = "Por la noche, acompaña al hijo si no duerme",
                                 Hint = "Si ves luz en el taller de madrugada, acércate a él y quédate a su lado.",
                                 Guide = Guide.Son, Done = crisisDone });

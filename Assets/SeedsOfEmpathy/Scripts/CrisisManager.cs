@@ -142,7 +142,7 @@ namespace SeedsOfEmpathy
                     }
 
                     // La tensión sube con la hora y baja mientras la madre acompaña.
-                    float timeTension = Mathf.InverseLerp(Definition.StartHour, Definition.EndHour, hour);
+                    float timeTension = Mathf.InverseLerp(Definition.StartHour, Definition.EndHour, hour) * HouseCheck.TensionFactor;
                     Tension = Mathf.Lerp(timeTension, 0.1f, Mathf.Clamp01(MediationProgress));
 
                     if (State == CrisisState.Active && hour >= Definition.EndHour)
