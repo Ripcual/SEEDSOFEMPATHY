@@ -24,7 +24,12 @@ namespace SeedsOfEmpathy
         private GUIStyle m_Hint, m_Bubble, m_Name;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Init() { new GameObject("AnimalTalk").AddComponent<AnimalTalk>(); }
+        private static void Init()
+        {
+            var go = new GameObject("AnimalTalk");
+            DontDestroyOnLoad(go);
+            go.AddComponent<AnimalTalk>();
+        }
 
         private static string Species(BasicAnimalMovement a)
         {

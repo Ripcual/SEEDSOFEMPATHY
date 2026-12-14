@@ -32,7 +32,9 @@ namespace SeedsOfEmpathy
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
         {
-            new GameObject("PipePuzzle").AddComponent<PipePuzzle>();
+            var go = new GameObject("PipePuzzle");
+            DontDestroyOnLoad(go);
+            go.AddComponent<PipePuzzle>();
         }
 
         private static int Rot(int m) => ((m << 1) | (m >> 3)) & 15;

@@ -116,7 +116,14 @@ namespace SeedsOfEmpathy
         private void Face(Vector3 pos)
         {
             Vector2 d = pos - transform.position;
-            if (d.sqrMagnitude > 0.01f) m_Look = d.normalized;
+            if (d.sqrMagnitude <= 0.01f) return;
+            // Mirada en 4 direcciones con histéresis: solo cambia de eje si el otro gana por un margen claro.
+            // Así, al acercarte de lado, la cabeza no oscila entre mirar al lado y mirar arriba o abajo.
+            bool horiz = Mathf.Abs(m_Look.x) > Mathf.Abs(m_Look.y);
+            float ax = Mathf.Abs(d.x), ay = Mathf.Abs(d.y);
+            if (horiz) { if (ay > ax * 1.6f) horiz = false; }
+            else { if (ax > ay * 1.6f) horiz = true; }
+            m_Look = horiz ? new Vector2(Mathf.Sign(d.x), 0f) : new Vector2(0f, Mathf.Sign(d.y));
         }
 
         private void Animate(bool moving)

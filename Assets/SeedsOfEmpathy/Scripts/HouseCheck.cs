@@ -40,7 +40,12 @@ namespace SeedsOfEmpathy
         private static void ResetStatics() { TensionFactor = 1f; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Init() { new GameObject("HouseCheck").AddComponent<HouseCheck>(); }
+        private static void Init()
+        {
+            var go = new GameObject("HouseCheck");
+            DontDestroyOnLoad(go);
+            go.AddComponent<HouseCheck>();
+        }
 
         private static float Hour() => GameManager.Instance != null ? GameManager.Instance.CurrentDayRatio * 24f : 0f;
 
