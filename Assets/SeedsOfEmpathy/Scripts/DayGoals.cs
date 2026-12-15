@@ -25,6 +25,7 @@ namespace SeedsOfEmpathy
             public string Title;
             public string Hint;
             public bool Done;
+            public bool Waits; // depende de la hora: no se escala la pista mientras no toque
         }
 
         private const int TillTarget = 4;
@@ -36,6 +37,13 @@ namespace SeedsOfEmpathy
         public static int Chats;
         public static readonly System.Collections.Generic.HashSet<string> Met = new();
         public const int NeighborTarget = 3;
+
+        private static float Hour() => HappyHarvest.GameManager.Instance != null ? HappyHarvest.GameManager.Instance.CurrentDayRatio * 24f : 0f;
+
+        /// <summary>Cambia cuando el jugador avanza en cualquier tarea; el HUD lo usa para detectar que se ha atascado.</summary>
+        public static int ProgressSignature() =>
+            System.HashCode.Combine(Tilled, Planted, Watered, Harvested, Chats, Met.Count, SwitchedToHijo,
+                (IrrigationBuilt ? 1 : 0) + (HouseChecked ? 2 : 0));
 
         public static void MetNeighbor(string name) { if (!string.IsNullOrEmpty(name)) Met.Add(name); }
 
@@ -97,13 +105,13 @@ namespace SeedsOfEmpathy
 
             list.Add(new Goal { Title = "Al atardecer, deja la casa cerrada",
                                 Hint = "Con la madre, acércate a la casa a partir de las 17:00 y pulsa F. Comprueba cada cosa una vez.",
-                                Done = HouseChecked });
+                                Done = HouseChecked, Waits = Hour() < 17f });
             list.Add(new Goal { Title = "Con el hijo, construye el riego del jardín",
                                 Hint = "Pulsa Tab, con el hijo, acércate a la zona de riego y pulsa F. El huerto aguantará más con agua.",
                                 Done = IrrigationBuilt });
             list.Add(new Goal { Title = "Por la noche, acompaña al hijo si no duerme",
                                 Hint = "Si ves luz en el taller de madrugada, acércate a él y quédate a su lado.",
-                                Guide = Guide.Son, Done = crisisDone });
+                                Guide = Guide.Son, Done = crisisDone, Waits = true });
             return list.ToArray();
         }
     }

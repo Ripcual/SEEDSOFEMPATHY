@@ -26,6 +26,9 @@ namespace SeedsOfEmpathy
         private GUIStyle m_GoalNow;
         private GUIStyle m_GoalDone;
         private GUIStyle m_GoalHint;
+        private GUIStyle m_BannerTitle;
+        private GUIStyle m_BigTitle;
+        private GUIStyle m_BigHint;
 
         private static readonly string[][] ChatMorning =
         {
@@ -414,6 +417,7 @@ namespace SeedsOfEmpathy
 
             DrawClock(w);
             DrawGoals();
+            DrawObjective(w, h);
             DrawChat(scale);
             DrawGuideArrow(scale);
 
@@ -490,6 +494,65 @@ namespace SeedsOfEmpathy
             }
             if (next >= 0)
                 GUI.Label(new Rect(x + 12f, cy + 2f, pw - 24f, 54f), goals[next].Hint, m_GoalHint);
+        }
+
+        // ---- Tarea actual: banner central y pista que escala si el jugador se atasca ----
+        private int m_ProgSig = int.MinValue;
+        private float m_ProgTime;
+        private int m_PrevDone = -1;
+        private float m_ToastUntil;
+        private const float NudgeAfter = 25f;   // el banner late
+        private const float BigAfter = 50f;     // aviso grande con el paso exacto
+
+        private void DrawObjective(float w, float h)
+        {
+            var chars = CharacterManager.Instance;
+            var crisis = CrisisManager.Instance;
+            bool crisisOn = crisis != null && (crisis.State == CrisisState.Warning || crisis.State == CrisisState.Active);
+            bool busy = m_ShowHelp || m_Chat != null || crisisOn || chars == null || chars.Active == null || !chars.Active.CanControl;
+
+            var goals = DayGoals.Current();
+            int done = 0;
+            for (int i = 0; i < goals.Length; i++) if (goals[i].Done) done++;
+            int sig = DayGoals.ProgressSignature();
+            if (m_ProgSig == int.MinValue || sig != m_ProgSig) m_ProgTime = Time.unscaledTime;
+            m_ProgSig = sig;
+            if (m_PrevDone >= 0 && done > m_PrevDone) m_ToastUntil = Time.unscaledTime + 2.5f;
+            m_PrevDone = done;
+            if (busy) { m_ProgTime = Time.unscaledTime; return; }
+
+            int idx = -1;
+            for (int i = 0; i < goals.Length; i++) if (!goals[i].Done && !goals[i].Waits) { idx = i; break; }
+            if (idx < 0) for (int i = 0; i < goals.Length; i++) if (!goals[i].Done) { idx = i; break; }
+            if (idx < 0) return;
+            var g = goals[idx];
+
+            float idle = Time.unscaledTime - m_ProgTime;
+            bool nudge = !g.Waits && idle >= NudgeAfter;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f);
+
+            float bx = Mathf.Max(w / 2f - 260f, 420f);
+            float bw = Mathf.Min(520f, w - 200f - bx);
+            var prev = GUI.color;
+            if (nudge) GUI.color = new Color(1f, 1f, 1f, 0.65f + 0.35f * pulse);
+            var r = new Rect(bx, 40f, bw, 66f);
+            GUI.Box(r, GUIContent.none, m_Message);
+            GUI.Label(new Rect(r.x + 10f, r.y + 4f, r.width - 20f, 26f), "Ahora: " + g.Title, m_BannerTitle);
+            GUI.Label(new Rect(r.x + 10f, r.y + 30f, r.width - 20f, 34f), g.Hint, m_GoalHint);
+            GUI.color = prev;
+
+            if (Time.unscaledTime < m_ToastUntil)
+                GUI.Box(new Rect(bx, 110f, 180f, 28f), "¡Hecho!", m_Hint);
+
+            if (!g.Waits && idle >= BigAfter)
+            {
+                var br = new Rect(w / 2f - 380f, h * 0.30f, 760f, 120f);
+                GUI.color = new Color(1f, 1f, 1f, 0.8f + 0.2f * pulse);
+                GUI.Box(br, GUIContent.none, m_Message);
+                GUI.Label(new Rect(br.x + 16f, br.y + 8f, br.width - 32f, 44f), g.Title, m_BigTitle);
+                GUI.Label(new Rect(br.x + 16f, br.y + 54f, br.width - 32f, 62f), g.Hint, m_BigHint);
+                GUI.color = prev;
+            }
         }
 
         private void DrawIntro(float w, float h)
@@ -829,6 +892,9 @@ namespace SeedsOfEmpathy
             m_GoalNow = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
             m_GoalDone = new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = new Color(0.55f, 0.8f, 0.55f) } };
             m_GoalHint = new GUIStyle(GUI.skin.label) { fontSize = 14, wordWrap = true, fontStyle = FontStyle.Italic, normal = { textColor = gold } };
+            m_BannerTitle = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
+            m_BigTitle = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = gold } };
+            m_BigHint = new GUIStyle(GUI.skin.label) { fontSize = 20, wordWrap = true, alignment = TextAnchor.UpperCenter, normal = { textColor = Color.white } };
             m_Hint = new GUIStyle(GUI.skin.box)
             {
                 fontSize = 15,
